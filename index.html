@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gulf Coast Gridiron Pick'em — Playoffs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050505; --card:#101010; --green:#0c2e26; --green2:#10251e;
+    --gold:#f2a81d; --text:#f5f1e8; --muted:#9aa39d; --border:#2a332e;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; min-height:100vh;}
+  .wrap{max-width:640px; margin:0 auto; padding:0 16px 40px;}
+  header{
+    text-align:center; padding:36px 16px 24px; position:relative; overflow:hidden;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 46px, rgba(242,168,29,.14) 46px 47px, transparent 47px 92px),
+      #050505;
+    border-bottom:1px solid var(--border);
+  }
+  .eyebrow{letter-spacing:.28em; text-transform:uppercase; font-size:11px; color:var(--gold); font-weight:600;}
+  h1{font-family:'Barlow Condensed',sans-serif; font-size:52px; line-height:1; text-transform:uppercase; margin:8px 0;}
+  h1 .gold{color:var(--gold);}
+  .intro{color:var(--muted); font-size:15px; max-width:480px; margin:0 auto 16px;}
+  .legend{display:flex; justify-content:center; gap:10px;}
+  .legend span{border:1px solid var(--border); background:var(--green2); padding:5px 16px; border-radius:999px;
+    font-family:'Barlow Condensed',sans-serif; letter-spacing:.14em; text-transform:uppercase; font-size:15px;}
+  nav{
+    position:sticky; top:0; z-index:10; background:var(--green); border-top:2px solid var(--gold);
+    display:flex; gap:8px; overflow-x:auto; padding:10px 12px; scrollbar-width:none;
+  }
+  nav::-webkit-scrollbar{display:none;}
+  nav button{
+    flex:0 0 auto; background:var(--green2); color:#cfe0d6; border:1px solid var(--border);
+    border-radius:8px; padding:8px 16px; font-family:'Barlow Condensed',sans-serif;
+    font-size:17px; letter-spacing:.06em; text-transform:uppercase; cursor:pointer;
+  }
+  nav button.active{background:var(--gold); color:#000; font-weight:700; border-color:var(--gold);}
+  .round-head{display:flex; justify-content:space-between; align-items:baseline; margin:26px 0 6px;}
+  .round-head h2{font-family:'Barlow Condensed',sans-serif; font-size:36px; color:var(--gold);
+    text-transform:uppercase; letter-spacing:.03em;}
+  .round-head .sub{color:var(--muted); font-size:14px;}
+  .rule{border-top:1px dashed var(--border); margin-bottom:18px;}
+  .add-game{
+    width:100%; background:transparent; color:var(--gold); border:1.5px dashed rgba(242,168,29,.55);
+    border-radius:12px; padding:16px; font-family:'Barlow Condensed',sans-serif; font-size:20px;
+    letter-spacing:.08em; text-transform:uppercase; cursor:pointer; margin-bottom:18px;
+  }
+  .add-game:active{background:rgba(242,168,29,.1);}
+  .empty{color:var(--muted); text-align:center; padding:10px 0 24px; font-size:15px;}
+  .game{background:var(--card); border:1px solid var(--border); border-radius:14px; margin-bottom:16px; overflow:hidden;}
+  .game-top{padding:16px 16px 14px;}
+  .matchup-row{display:flex; justify-content:space-between; align-items:baseline; gap:10px;}
+  .matchup{font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:700; text-transform:uppercase;}
+  .matchup .at{color:var(--muted); font-size:20px; font-weight:500;}
+  .kickoff{color:var(--muted); font-size:13px; text-align:right; white-space:nowrap;}
+  .final-row{display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .final-label{font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted);}
+  .final-row input[type=number]{
+    width:58px; background:#000; color:var(--text); border:1px solid var(--border); border-radius:8px;
+    padding:7px 8px; font-size:16px; text-align:center; font-family:'Barlow',sans-serif;
+  }
+  .final-team{font-family:'Barlow Condensed',sans-serif; font-size:18px; text-transform:uppercase;}
+  .final-dash{color:var(--muted);}
+  .winner-tag{color:var(--gold); font-family:'Barlow Condensed',sans-serif; font-size:17px;
+    letter-spacing:.08em; text-transform:uppercase; margin-left:4px;}
+  .edit-row{display:flex; gap:14px; margin-top:10px;}
+  .edit-row button{background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer;
+    text-decoration:underline; padding:0; font-family:'Barlow',sans-serif;}
+  .edit-row button.del{color:#c96a5e;}
+  .picks{display:grid; grid-template-columns:1fr 1fr 1fr; background:var(--green2);
+    border-top:1px dashed var(--border);}
+  .person{padding:12px 10px 14px;}
+  .person + .person{border-left:1px solid var(--border);}
+  .person h3{font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted);
+    text-align:center; margin-bottom:10px; font-weight:600;}
+  .pick{
+    display:block; width:100%; background:#0a1a15; color:var(--text); border:1px solid #3a4a41;
+    border-radius:9px; padding:11px 4px; margin-bottom:8px; cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:600; text-transform:uppercase;
+  }
+  .pick:last-child{margin-bottom:0;}
+  .pick.selected{background:var(--gold); color:#000; border-color:var(--gold);}
+  .pick.correct{background:#1d6b45; color:#fff; border-color:#2e9e66;}
+  .pick.wrong{opacity:.42; text-decoration:line-through;}
+  .standings-card{background:var(--card); border:1px solid var(--border); border-top:3px solid var(--gold);
+    border-radius:14px; display:grid; grid-template-columns:1fr 1fr 1fr; overflow:hidden;}
+  .standing{padding:26px 8px 30px; text-align:center;}
+  .standing + .standing{border-left:1px solid var(--border);}
+  .standing h3{font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+  .standing .num{font-family:'Barlow Condensed',sans-serif; font-size:72px; font-weight:700; line-height:1;}
+  .standing.leader .num{color:var(--gold);}
+  .standing .crown{font-size:18px; height:22px;}
+  .round-breakdown{margin-top:22px;}
+  .round-breakdown h3{font-family:'Barlow Condensed',sans-serif; color:var(--gold); text-transform:uppercase;
+    letter-spacing:.06em; font-size:20px; margin-bottom:8px;}
+  .rb-row{display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px dashed var(--border);
+    color:var(--muted); font-size:15px;}
+  .rb-row b{color:var(--text); font-weight:600;}
+  footer{margin-top:34px;}
+  .footer-btns{display:flex; gap:8px;}
+  .footer-btns button{flex:1; border-radius:9px; padding:12px 4px; cursor:pointer; font-size:14px;
+    font-family:'Barlow',sans-serif; font-weight:600;}
+  #exportBtn{background:var(--gold); color:#000; border:1px solid var(--gold);}
+  #importBtn{background:var(--green); color:var(--text); border:1px solid var(--border);}
+  #resetBtn{background:#160d0c; color:#c96a5e; border:1px solid #4a2a26;}
+  .footer-note{color:var(--muted); font-size:13px; text-align:center; margin-top:14px; line-height:1.5;}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:flex-end;
+    justify-content:center; z-index:50;}
+  .modal-bg.open{display:flex;}
+  .modal{background:#111; border:1px solid var(--border); border-top:3px solid var(--gold);
+    border-radius:18px 18px 0 0; width:100%; max-width:640px; padding:24px 20px 30px;}
+  .modal h2{font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; color:var(--gold);
+    font-size:28px; margin-bottom:16px;}
+  .modal label{display:block; font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--muted); margin:14px 0 6px;}
+  .modal input{width:100%; background:#000; color:var(--text); border:1px solid var(--border);
+    border-radius:9px; padding:13px; font-size:17px; font-family:'Barlow',sans-serif;}
+  .modal .vs{text-align:center; color:var(--muted); font-family:'Barlow Condensed',sans-serif;
+    text-transform:uppercase; margin-top:10px; font-size:16px;}
+  .modal-btns{display:flex; gap:10px; margin-top:24px;}
+  .modal-btns button{flex:1; padding:14px; border-radius:10px; cursor:pointer; font-size:16px;
+    font-family:'Barlow',sans-serif; font-weight:600;}
+  #saveGame{background:var(--gold); color:#000; border:1px solid var(--gold);}
+  #cancelGame{background:transparent; color:var(--muted); border:1px solid var(--border);}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Family Pick'em · Playoffs</div>
+  <h1>Gulf Coast <span class="gold">Gridiron</span></h1>
+  <p class="intro">Playoff edition. Hit + New Game each round, add the matchup, tap a team under your name, and enter the final score once it's over. The tally keeps itself.</p>
+  <div class="legend"><span>Mama</span><span>Daddy</span><span>Skye</span></div>
+</header>
+<nav id="tabs"></nav>
+<div class="wrap">
+  <main id="main"></main>
+  <footer>
+    <div class="footer-btns">
+      <button id="exportBtn">Export backup</button>
+      <button id="importBtn">Import backup</button>
+      <button id="resetBtn">Reset all picks</button>
+    </div>
+    <p class="footer-note">Picks save to this browser only. Use "Export backup" to save a file you can text/email over, or open on another device and "Import" it to keep everyone's picks in sync.</p>
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">New Game</h2>
+    <label for="awayInput">Away team</label>
+    <input id="awayInput" placeholder="e.g. Saints or NO" autocomplete="off">
+    <div class="vs">@</div>
+    <label for="homeInput">Home team</label>
+    <input id="homeInput" placeholder="e.g. Chiefs or KC" autocomplete="off">
+    <label for="whenInput">When (optional)</label>
+    <input id="whenInput" placeholder="e.g. Sat Jan 10 · 4:30 PM ET" autocomplete="off">
+    <div class="modal-btns">
+      <button id="cancelGame">Cancel</button>
+      <button id="saveGame">Save game</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+
+<script>
+const ROUNDS = ["Wild Card","Divisional","Conference","Super Bowl"];
+const PEOPLE = ["Mama","Daddy","Skye"];
+const KEY = "gcg-playoffs-v1";
+let state = load();
+let view = localStorage.getItem(KEY+"-view") || "Wild Card";
+let editingId = null;
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.games)) return s; }catch(e){}
+  return {games:[]};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function winner(g){
+  if(g.awayScore==null || g.homeScore==null || g.awayScore==="" || g.homeScore==="") return null;
+  const a=+g.awayScore, h=+g.homeScore;
+  if(isNaN(a)||isNaN(h)||a===h) return null;
+  return a>h ? g.away : g.home;
+}
+function scoreFor(person, round){
+  return state.games.filter(g=>(!round||g.round===round) && winner(g) && g.picks[person]===winner(g)).length;
+}
+
+function renderTabs(){
+  const nav=document.getElementById("tabs");
+  nav.innerHTML="";
+  [...ROUNDS,"Standings"].forEach(r=>{
+    const b=document.createElement("button");
+    b.textContent=r; if(r===view) b.className="active";
+    b.onclick=()=>{ view=r; localStorage.setItem(KEY+"-view",r); render(); };
+    nav.appendChild(b);
+  });
+}
+
+function render(){
+  renderTabs();
+  const main=document.getElementById("main");
+  if(view==="Standings"){ main.innerHTML=standingsHTML(); return; }
+  const games=state.games.filter(g=>g.round===view);
+  let html=`<div class="round-head"><h2>${esc(view)}</h2><div class="sub">${games.length} game${games.length===1?"":"s"}</div></div><div class="rule"></div>`;
+  html+=`<button class="add-game" onclick="openModal()">+ New Game</button>`;
+  if(!games.length) html+=`<p class="empty">No games yet this round. Hit + New Game when the matchup is set.</p>`;
+  html+=games.map(gameHTML).join("");
+  main.innerHTML=html;
+}
+
+function gameHTML(g){
+  const w=winner(g);
+  const people=PEOPLE.map(p=>{
+    const btns=[g.away,g.home].map(team=>{
+      let cls="pick";
+      if(g.picks[p]===team){
+        cls+= w ? (w===team?" correct":" wrong") : " selected";
+      }
+      return `<button class="${cls}" onclick="pick('${g.id}','${p}','${esc(team).replace(/'/g,"\\'")}')">${esc(team)}</button>`;
+    }).join("");
+    return `<div class="person"><h3>${p}</h3>${btns}</div>`;
+  }).join("");
+  return `<article class="game">
+    <div class="game-top">
+      <div class="matchup-row">
+        <div class="matchup">${esc(g.away)} <span class="at">@</span> ${esc(g.home)}</div>
+        ${g.when?`<div class="kickoff">${esc(g.when)}</div>`:""}
+      </div>
+      <div class="final-row">
+        <span class="final-label">Final:</span>
+        <span class="final-team">${esc(g.away)}</span>
+        <input type="number" min="0" inputmode="numeric" placeholder="–" value="${g.awayScore??""}"
+          onchange="setScore('${g.id}','awayScore',this.value)">
+        <span class="final-dash">—</span>
+        <input type="number" min="0" inputmode="numeric" placeholder="–" value="${g.homeScore??""}"
+          onchange="setScore('${g.id}','homeScore',this.value)">
+        <span class="final-team">${esc(g.home)}</span>
+        ${w?`<span class="winner-tag">🏆 ${esc(w)}</span>`:""}
+      </div>
+      <div class="edit-row">
+        <button onclick="openModal('${g.id}')">Edit matchup</button>
+        <button class="del" onclick="deleteGame('${g.id}')">Delete game</button>
+      </div>
+    </div>
+    <div class="picks">${people}</div>
+  </article>`;
+}
+
+function standingsHTML(){
+  const scores=PEOPLE.map(p=>scoreFor(p));
+  const best=Math.max(...scores);
+  const cols=PEOPLE.map((p,i)=>`
+    <div class="standing ${best>0&&scores[i]===best?"leader":""}">
+      <div class="crown">${best>0&&scores[i]===best?"👑":""}</div>
+      <h3>${p}</h3><div class="num">${scores[i]}</div>
+    </div>`).join("");
+  const rows=ROUNDS.map(r=>{
+    const line=PEOPLE.map(p=>`${p} <b>${scoreFor(p,r)}</b>`).join(" · ");
+    return `<div class="rb-row"><span>${r}</span><span>${line}</span></div>`;
+  }).join("");
+  return `<div class="round-head"><h2>Standings</h2><div class="sub">All playoffs</div></div><div class="rule"></div>
+    <p class="empty" style="text-align:left;padding:0 0 14px;">Correct picks all playoffs</p>
+    <div class="standings-card">${cols}</div>
+    <div class="round-breakdown"><h3>By round</h3>${rows}</div>`;
+}
+
+function pick(id,person,team){
+  const g=state.games.find(x=>x.id===id); if(!g) return;
+  g.picks[person] = g.picks[person]===team ? null : team;
+  save(); render();
+}
+function setScore(id,field,val){
+  const g=state.games.find(x=>x.id===id); if(!g) return;
+  g[field]= val===""?null:+val;
+  save(); render();
+}
+function deleteGame(id){
+  const g=state.games.find(x=>x.id===id);
+  if(!confirm(`Delete ${g.away} @ ${g.home} and everyone's picks for it?`)) return;
+  state.games=state.games.filter(x=>x.id!==id);
+  save(); render();
+}
+function openModal(id){
+  editingId=id||null;
+  const g=id?state.games.find(x=>x.id===id):null;
+  document.getElementById("modalTitle").textContent=g?"Edit Game":"New Game — "+view;
+  document.getElementById("awayInput").value=g?g.away:"";
+  document.getElementById("homeInput").value=g?g.home:"";
+  document.getElementById("whenInput").value=g?(g.when||""):"";
+  document.getElementById("modalBg").classList.add("open");
+  setTimeout(()=>document.getElementById("awayInput").focus(),50);
+}
+function closeModal(){ document.getElementById("modalBg").classList.remove("open"); editingId=null; }
+document.getElementById("cancelGame").onclick=closeModal;
+document.getElementById("modalBg").addEventListener("click",e=>{ if(e.target.id==="modalBg") closeModal(); });
+document.getElementById("saveGame").onclick=()=>{
+  const away=document.getElementById("awayInput").value.trim();
+  const home=document.getElementById("homeInput").value.trim();
+  const when=document.getElementById("whenInput").value.trim();
+  if(!away||!home){ alert("Add both teams first."); return; }
+  if(editingId){
+    const g=state.games.find(x=>x.id===editingId);
+    // keep picks pointing at the renamed teams
+    PEOPLE.forEach(p=>{
+      if(g.picks[p]===g.away) g.picks[p]=away;
+      else if(g.picks[p]===g.home) g.picks[p]=home;
+    });
+    g.away=away; g.home=home; g.when=when;
+  }else{
+    state.games.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      round:view, away, home, when, awayScore:null, homeScore:null,
+      picks:{Mama:null,Daddy:null,Skye:null}});
+  }
+  save(); closeModal(); render();
+};
+document.getElementById("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="gulf-coast-gridiron-playoffs-backup.json"; a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    try{
+      const s=JSON.parse(t);
+      if(!s||!Array.isArray(s.games)) throw 0;
+      if(!confirm("Replace current picks with this backup?")) return;
+      state=s; save(); render();
+    }catch(_){ alert("That file doesn't look like a backup from this page."); }
+  });
+  e.target.value="";
+};
+document.getElementById("resetBtn").onclick=()=>{
+  if(!confirm("Reset ALL games and picks? This can't be undone.")) return;
+  state={games:[]}; save(); render();
+};
+render();
+</script>
+</body>
+</html>
